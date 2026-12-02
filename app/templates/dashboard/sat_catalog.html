@@ -1,0 +1,392 @@
+{% extends "base.html" %}
+{% block title %}Pipeline Encadenado SAT (CFDI + 69/69-B + Lista Blanca Dependencia) | Pre-COSIA{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row align-items-center page-title">
+        <div class="col-12 col-md mb-2 mb-sm-0">
+            <h5 class="mb-0">Pipeline Automatizado SAT + Matriz de Elegibilidad + Scoring Antilavado PLD (4 Eslabones)</h5>
+            <p class="text-secondary mb-0">
+                Proceso encadenado de costo $0.00: 1) Vigencia SOAP SAT &rarr; 2) Padrón 69/69-B &rarr; 3) Lista Blanca Dependencia &rarr; 4) Investigación KYB y Score PLD (0-100)
+            </p>
+        </div>
+        <div class="col-auto d-flex flex-wrap gap-2">
+            {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
+            <!-- Switch de Modo Estricto de Lista Blanca de la Dependencia -->
+            <form method="post" action="/sat-catalog/toggle-strict-whitelist" class="m-0">
+                <input type="hidden" name="enabled" value="{{ '0' if strict_whitelist_mode else '1' }}">
+                <button type="submit" class="btn {{ 'btn-warning text-dark fw-semibold' if strict_whitelist_mode else 'btn-outline-secondary' }}"
+                        title="Cuando está activo, toda clave SAT que NO esté en la Lista Blanca Oficial de la Dependencia pasa automáticamente a AMARILLO (Revisión Técnica)">
+                    <i class="bi {{ 'bi-lock-fill' if strict_whitelist_mode else 'bi-unlock' }} me-1"></i>
+                    Modo Lista Blanca Estricta: {{ 'ACTIVO (Cerrado a Lista Oficial)' if strict_whitelist_mode else 'PRE-CARGA FLEXIBLE (Heurística POCAE)' }}
+                </button>
+            </form>
+
+            <form method="post" action="/sat-catalog/sync" class="m-0">
+                <button type="submit" class="btn btn-theme">
+                    <i class="bi bi-arrow-repeat me-1"></i> Sincronizar Excel SAT + Lista Blanca Dependencia + 69/69-B
+                </button>
+            </form>
+            {% endif %}
+        </div>
+    </div>
+    <div class="row">
+        <nav aria-label="breadcrumb" class="breadcrumb-theme">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Pre-COSIA 2026</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Pipeline Fiscal SAT y Matriz de Elegibilidad</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container-fluid mt-3">
+    <!-- Banner informativo del Eslabón 3 (Lista Blanca de la Dependencia) -->
+    <div class="alert alert-light border shadow-sm d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <div class="fw-bold text-dark">
+                <i class="bi bi-Patch-check-fill text-theme me-1"></i>
+                Eslabón 3 — Arquitectura de Doble Capa para el Semáforo de cada Ficha/Proyecto:
+            </div>
+            <div class="small text-secondary mt-1">
+                1) <strong>Catálogo Universo SAT:</strong> <code>catalogos/*.xlsx</code> (Verifica que la <code>ClaveProdServ</code> exista ante el SAT).
+                <span class="mx-1">|</span>
+                2) <strong>Lista Blanca Oficial de la Dependencia:</strong> Coloque el Excel autorizado cuando se lo entreguen en
+                <code>catalogos/autorizados_dependencia/*.xlsx</code> (Ya se generó la plantilla lista para llenar).
+            </div>
+        </div>
+        <div class="d-flex gap-2 small">
+            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1">
+                AUTORIZADO ({{ total_autorizados_dep }} en Lista Blanca) &rarr; Semáforo VERDE
+            </span>
+            <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle px-2 py-1">
+                REVISIÓN TÉCNICA &rarr; Semáforo AMARILLO
+            </span>
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1">
+                NO AUTORIZADO ({{ total_prohibidos_dep }}) &rarr; Semáforo ROJO
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- Columna Izquierda: Ejecutor del Pipeline Encadenado en 1 Clic -->
+        <div class="col-xl-5">
+            <div class="card border-0 mb-3">
+                <div class="card-header bg-none py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-diagram-3-fill me-2 text-theme"></i>
+                        Simulador del Pipeline Encadenado (Eslabones 1 &rarr; 2 &rarr; 3 &rarr; 4 PLD)
+                    </h6>
+                    <span class="badge bg-light text-dark border">4 Eslabones + Score PLD</span>
+                </div>
+                <div class="card-body">
+                    <p class="small text-secondary mb-3">
+                        Prueba cualquier combinación de RFC (ej. empresa recién creada <code>ASN260115AB9</code>) y <code>ClaveProdServ</code> para ver el dictamen fiscal, elegibilidad y su <strong>Score de Riesgo Antilavado PLD (0-100 pts)</strong>.
+                    </p>
+                    <form hx-post="/htmx/sat/validar-cfdi"
+                          hx-target="#sat-soap-result"
+                          hx-swap="innerHTML"
+                          class="row g-2">
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold mb-1">RFC Emisor (Ej. <code>EFO18010169B</code>)</label>
+                            <input type="text" name="rfc_emisor" class="form-control form-control-sm" value="IFS1408209A1" required>
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label small fw-semibold mb-1">RFC Receptor</label>
+                            <input type="text" name="rfc_receptor" class="form-control form-control-sm" value="SEN960701XXX" required>
+                        </div>
+                        <div class="col-sm-7">
+                            <label class="form-label small fw-semibold mb-1">UUID Fiscal (Folio 36 chars)</label>
+                            <input type="text" name="uuid_fiscal" class="form-control form-control-sm" value="550E8400-E29B-41D4-A716-446655440000" required>
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label small fw-semibold mb-1">ClaveProdServ (Ej. <code>43211503</code>)</label>
+                            <input type="text" name="clave_prod_serv" class="form-control form-control-sm" value="10191509" required>
+                        </div>
+                        <div class="col-sm-12">
+                            <label class="form-label small fw-semibold mb-1">Total Comprobante ($ MXN)</label>
+                            <input type="number" step="0.01" name="total" class="form-control form-control-sm" value="185400.00" required>
+                        </div>
+                        <div class="col-12 mt-3 d-grid">
+                            <button type="submit" class="btn btn-theme">
+                                <i class="bi bi-shield-check me-1"></i> Ejecutar Validación Encadenada (SAT + 69/69-B + Lista Dependencia)
+                            </button>
+                        </div>
+                    </form>
+
+                    <div id="sat-soap-result" class="mt-3">
+                        <div class="p-3 rounded bg-light border small text-secondary">
+                            <strong>Ejemplos rápidos para probar los Eslabones 3 y 4 (Score PLD):</strong>
+                            <ul class="mb-0 mt-1 ps-3">
+                                <li>RFC <code>IFS1408209A1</code> + Clave <code>10191509</code> + Total <code>185420.50</code> &rarr; <strong>Score PLD 0/100 (VERDE)</strong></li>
+                                <li>RFC <code>ASN260115AB9</code> (Empresa creada en 2026) + Total <code>90000.00</code> &rarr; <strong>Score PLD 55/100 (AMARILLO - Debida Diligencia)</strong></li>
+                                <li>RFC <code>EFO18010169B</code> (69-B) o Clave <code>50202201</code> &rarr; <strong>Score PLD 85-100/100 (ROJO - Bloqueo)</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabla del Padrón Local de Sancionados SAT Art. 69 y 69-B -->
+            <div class="card border-0">
+                <div class="card-header bg-none py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0">
+                        <i class="bi bi-person-x-fill me-2 text-danger"></i>
+                        Eslabón 2: Padrón Local Art. 69 y 69-B (<code>{{ total_sancionados }}</code> RFCs)
+                    </h6>
+                    <span class="badge bg-danger-subtle text-danger">Blind Index HMAC</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover align-middle mb-0 small">
+                            <thead class="table-light text-uppercase text-secondary">
+                                <tr>
+                                    <th>RFC</th>
+                                    <th>Art. CFF</th>
+                                    <th>Supuesto</th>
+                                    <th class="text-center">Efecto</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for s in sancionados_list %}
+                                <tr>
+                                    <td>
+                                        <code class="fw-bold">{{ s.rfc }}</code>
+                                        <div class="text-secondary text-truncate" style="max-width: 170px;">{{ s.razon_social }}</div>
+                                    </td>
+                                    <td><span class="badge bg-dark">{{ s.articulo_cff }}</span></td>
+                                    <td>{{ s.supuesto_situacion }}</td>
+                                    <td class="text-center">
+                                        {% if s.bloquea_conciliacion %}
+                                        <span class="badge bg-danger">BLOQUEA (ROJO)</span>
+                                        {% else %}
+                                        <span class="badge bg-success-subtle text-success">DESVIRTUADO</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Matriz de Elegibilidad de Productos y Servicios (SAT + Dependencia) -->
+        <div class="col-xl-7">
+            <div class="card border-0 h-100">
+                <div class="card-header bg-none py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="bi bi-journal-bookmark-fill me-2 text-theme"></i>
+                            Eslabón 3: Catálogo SAT y Lista Blanca Dependencia (<code>{{ total_claves }}</code> claves)
+                        </h6>
+                    </div>
+                    <form method="get" action="/sat-catalog" class="d-flex gap-2 m-0">
+                        <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Buscar clave, descripción o COG...">
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Buscar</button>
+                    </form>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-light text-uppercase text-secondary">
+                                <tr>
+                                    <th>Clave SAT</th>
+                                    <th>Descripción / Lineamiento Dependencia</th>
+                                    <th>Rubro / Partida COG</th>
+                                    <th class="text-center">Semáforo Dependencia</th>
+                                    {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
+                                    <th class="text-end">Ajuste Rápido</th>
+                                    {% endif %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in claves_sat %}
+                                <tr>
+                                    <td>
+                                        <code class="fw-bold fs-6">{{ item.clave_prod_serv }}</code>
+                                        {% if item.en_lista_blanca_dependencia %}
+                                        <div><span class="badge bg-primary-subtle text-primary" style="font-size: 0.65rem;">LISTA OFICIAL</span></div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="fw-medium">{{ item.descripcion }}</div>
+                                        {% if item.lineamiento_normativo %}
+                                        <div class="text-secondary mt-1">
+                                            <i class="bi bi-info-circle me-1"></i>{{ item.lineamiento_normativo }}
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-light text-dark border">{{ item.rubro_pocae.value }}</span>
+                                        {% if item.partida_presupuestal_cog %}
+                                        <div class="text-secondary mt-1">COG: <code>{{ item.partida_presupuestal_cog }}</code></div>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if item.nivel_autorizacion_dependencia.value == 'AUTORIZADO' %}
+                                        <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                            AUTORIZADO (VERDE)
+                                        </span>
+                                        {% elif item.nivel_autorizacion_dependencia.value == 'REVISION_TECNICA' %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">
+                                            REVISIÓN TÉCNICA (AMARILLO)
+                                        </span>
+                                        {% else %}
+                                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                                            NO AUTORIZADO (ROJO)
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
+                                    <td class="text-end">
+                                        <form method="post" action="/sat-catalog/{{ item.clave_prod_serv }}/update-autorizacion" class="d-inline-flex gap-1 align-items-center m-0">
+                                            <input type="hidden" name="rubro_pocae" value="{{ item.rubro_pocae.value }}">
+                                            <input type="hidden" name="partida_cog" value="{{ item.partida_presupuestal_cog or '' }}">
+                                            <input type="hidden" name="lineamiento" value="{{ item.lineamiento_normativo or '' }}">
+                                            <select name="nivel_autorizacion" class="form-select form-select-sm py-0 px-2" style="width: 135px; font-size: 0.75rem;" onchange="this.form.submit()">
+                                                <option value="AUTORIZADO" {% if item.nivel_autorizacion_dependencia.value == 'AUTORIZADO' %}selected{% endif %}>🟢 Autorizado</option>
+                                                <option value="REVISION_TECNICA" {% if item.nivel_autorizacion_dependencia.value == 'REVISION_TECNICA' %}selected{% endif %}>🟡 Revisión Téc.</option>
+                                                <option value="NO_AUTORIZADO" {% if item.nivel_autorizacion_dependencia.value == 'NO_AUTORIZADO' %}selected{% endif %}>🔴 No Autorizado</option>
+                                            </select>
+                                        </form>
+                                    </td>
+                                    {% endif %}
+                                </tr>
+                                {% else %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-4 text-secondary">
+                                        No se encontraron claves con el criterio de búsqueda.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fila Inferior: Eslabón 4 — Matriz de Investigación KYB/KYC y Scoring Antilavado PLD (0-100 pts) -->
+    <div class="row g-3 mt-1">
+        <div class="col-12">
+            <div class="card border-0">
+                <div class="card-header bg-none py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+                    <div>
+                        <h6 class="mb-0">
+                            <i class="bi bi-shield-exclamation me-2 text-theme"></i>
+                            Eslabón 4: Expediente Digital de Investigación KYB/KYC y Score Antilavado PLD (LFPIORPI / Enfoque Basado en Riesgo)
+                        </h6>
+                        <p class="small text-secondary mb-0 mt-1">
+                            Forensia automática sobre el RFC (edad de constitución en meses), detección de fraccionamiento/folios consecutivos, coherencia de giro y control de Beneficiario Controlador (Art. 32-B Ter CFF).
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2 small">
+                        <span class="badge bg-success-subtle text-success border border-success-subtle">0–29 pts: RIESGO BAJO (VERDE)</span>
+                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">30–69 pts: RIESGO MEDIO (AMARILLO - Exige 32-D + Beneficiario Controlador)</span>
+                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">70–100 pts: RIESGO CRÍTICO (ROJO - Bloqueo PLD)</span>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 small">
+                            <thead class="table-light text-uppercase text-secondary">
+                                <tr>
+                                    <th>RFC Investigado / Razón Social</th>
+                                    <th>Forensia de Edad RFC</th>
+                                    <th>Factores de Riesgo Detectados</th>
+                                    <th class="text-center" style="width: 170px;">Score PLD (0-100)</th>
+                                    <th>Debida Diligencia Reforzada (Mitigantes)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for exp in expedientes_pld %}
+                                {% set rfc_plain = exp.get_rfc() %}
+                                <tr>
+                                    <td>
+                                        <code class="fw-bold fs-6">{{ rfc_plain }}</code>
+                                        <span class="badge bg-light text-dark border ms-1">{{ exp.tipo_persona }}</span>
+                                        <div class="fw-medium text-dark">{{ exp.razon_social }}</div>
+                                        <div class="text-secondary">
+                                            Operaciones: <strong>{{ exp.numero_operaciones_acumuladas }}</strong> · Acumulado: <strong>${{ "{:,.2f}".format(exp.monto_acumulado_operaciones) }}</strong>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if exp.fecha_constitucion_rfc %}
+                                        <div>Constitución RFC: <code>{{ exp.fecha_constitucion_rfc.isoformat() }}</code></div>
+                                        <div class="text-secondary">
+                                            Antigüedad: <strong>{{ exp.antiguedad_meses }} meses</strong> ({{ (exp.antiguedad_meses / 12)|round(1) }} años)
+                                        </div>
+                                        {% else %}
+                                        <span class="text-danger">Fecha RFC inválida</span>
+                                        {% endif %}
+                                        {% if exp.alerta_empresa_reciente %}
+                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle mt-1">
+                                            <i class="bi bi-exclamation-triangle-fill me-1"></i>Empresa Reciente (&le; 12m)
+                                        </span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <ul class="mb-0 ps-3">
+                                            {% for f in exp.factores_riesgo_json %}
+                                            <li>
+                                                <code>[{{ f.codigo }}]</code> <strong>{{ f.categoria }}</strong>
+                                                <span class="badge {{ 'bg-danger' if f.puntos >= 30 else ('bg-warning text-dark' if f.puntos > 0 else 'bg-success') }}">
+                                                    {{ '+' if f.puntos >= 0 else '' }}{{ f.puntos }} pts
+                                                </span>
+                                                <div class="text-secondary" style="font-size: 0.75rem;">{{ f.descripcion }}</div>
+                                            </li>
+                                            {% endfor %}
+                                        </ul>
+                                    </td>
+                                    <td class="text-center">
+                                        {% if exp.nivel_riesgo_pld.value == 'ALTO_CRITICO' %}
+                                        <div class="fs-5 fw-bold text-danger">{{ exp.score_pld }} / 100</div>
+                                        <span class="badge bg-danger">ALTO / CRÍTICO (ROJO)</span>
+                                        {% elif exp.nivel_riesgo_pld.value == 'MEDIO' %}
+                                        <div class="fs-5 fw-bold text-warning-emphasis">{{ exp.score_pld }} / 100</div>
+                                        <span class="badge bg-warning text-dark">RIESGO MEDIO (AMARILLO)</span>
+                                        {% else %}
+                                        <div class="fs-5 fw-bold text-success">{{ exp.score_pld }} / 100</div>
+                                        <span class="badge bg-success">RIESGO BAJO (VERDE)</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
+                                        <form method="post" action="/sat-catalog/pld/{{ rfc_plain }}/update-debida-diligencia" class="m-0">
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="opinion_32d" value="1"
+                                                       id="op32d_{{ exp.id }}" {% if exp.opinion_32d_positiva %}checked{% endif %}>
+                                                <label class="form-check-label" for="op32d_{{ exp.id }}">
+                                                    Opinión 32-D SAT Positiva
+                                                </label>
+                                            </div>
+                                            <div class="form-check mt-1">
+                                                <input class="form-check-input" type="checkbox" name="beneficiario_controlador" value="1"
+                                                       id="bc_{{ exp.id }}" {% if exp.beneficiario_controlador_identificado %}checked{% endif %}>
+                                                <label class="form-check-label" for="bc_{{ exp.id }}">
+                                                    Beneficiario Controlador (32-B Ter)
+                                                </label>
+                                            </div>
+                                            <button type="submit" class="btn btn-sm btn-outline-primary mt-2 py-0 px-2" style="font-size: 0.75rem;">
+                                                <i class="bi bi-calculator me-1"></i> Recalcular Score PLD (-25 pts)
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <div>32-D Positiva: <strong>{{ 'Sí' if exp.opinion_32d_positiva else 'Pendiente' }}</strong></div>
+                                        <div>Beneficiario Controlador: <strong>{{ 'Sí' if exp.beneficiario_controlador_identificado else 'Pendiente' }}</strong></div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

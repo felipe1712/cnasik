@@ -1,0 +1,180 @@
+{% extends "base.html" %}
+{% block title %}Administración de Usuarios y Roles (RBAC) | Pre-COSIA{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row align-items-center page-title">
+        <div class="col-12 col-md mb-2 mb-sm-0">
+            <h5 class="mb-0">Administración de Usuarios y Control de Acceso (RBAC)</h5>
+            <p class="text-secondary mb-0">
+                Gestión de cuentas institucionales, asignación de perfiles operativos y bitácora de auditoría
+            </p>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-theme" data-bs-toggle="modal" data-bs-target="#modalNuevoUsuario">
+                <i class="bi bi-person-plus-fill me-1"></i> Nuevo Usuario Institucional
+            </button>
+        </div>
+    </div>
+    <div class="row">
+        <nav aria-label="breadcrumb" class="breadcrumb-theme">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Pre-COSIA 2026</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Usuarios y Roles (RBAC)</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container-fluid mt-3">
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <div class="card border-0">
+                <div class="card-header bg-none py-3">
+                    <h6 class="mb-0">
+                        <i class="bi bi-people-fill me-2 text-theme"></i> Directorio de Usuarios Activos e Inactivos
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light small text-uppercase text-secondary">
+                                <tr>
+                                    <th>Usuario / Nombre</th>
+                                    <th>Rol RBAC</th>
+                                    <th>Jurisdicción</th>
+                                    <th class="text-center">Estatus</th>
+                                    <th class="text-end">Cambiar Rol / Estado</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for u in usuarios %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-bold">{{ u.nombre_completo }}</div>
+                                        <div class="small text-secondary"><code>{{ u.username }}</code> · {{ u.email }}</div>
+                                    </td>
+                                    <td>
+                                        {% if u.rol.value == 'ADMIN_SISTEMA' %}
+                                            <span class="badge bg-dark">ADMIN_SISTEMA</span>
+                                        {% elif u.rol.value == 'DICTAMINADOR_CENTRAL' %}
+                                            <span class="badge bg-theme text-white">DICTAMINADOR_CENTRAL</span>
+                                        {% else %}
+                                            <span class="badge bg-info text-dark">AUDITOR_ESTATAL</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>{{ u.estado_asignado or 'Nacional' }}</td>
+                                    <td class="text-center">
+                                        {% if u.activo %}
+                                            <span class="badge bg-success-subtle text-success">Activo</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary-subtle text-secondary">Suspendido</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        <form method="post" action="/admin/users/{{ u.id }}/update" class="d-inline-flex gap-1 align-items-center">
+                                            <select name="rol" class="form-select form-select-sm" style="width: 175px;">
+                                                <option value="ADMIN_SISTEMA" {% if u.rol.value == 'ADMIN_SISTEMA' %}selected{% endif %}>ADMIN_SISTEMA</option>
+                                                <option value="DICTAMINADOR_CENTRAL" {% if u.rol.value == 'DICTAMINADOR_CENTRAL' %}selected{% endif %}>DICTAMINADOR_CENTRAL</option>
+                                                <option value="AUDITOR_ESTATAL" {% if u.rol.value == 'AUDITOR_ESTATAL' %}selected{% endif %}>AUDITOR_ESTATAL</option>
+                                            </select>
+                                            <input type="hidden" name="activo" value="{{ '0' if u.activo else '1' }}">
+                                            <button type="submit" name="action_type" value="save_role" class="btn btn-sm btn-outline-primary" title="Guardar Rol">
+                                                <i class="bi bi-check2"></i>
+                                            </button>
+                                            {% if u.username != 'admin' %}
+                                            <button type="submit" name="action_type" value="toggle_active" class="btn btn-sm {% if u.activo %}btn-outline-danger{% else %}btn-outline-success{% endif %}" title="Activar / Suspender">
+                                                <i class="bi {% if u.activo %}bi-person-slash{% else %}bi-person-check{% endif %}"></i>
+                                            </button>
+                                            {% endif %}
+                                        </form>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Columna Derecha: Bitácora de Auditoría Institucional -->
+        <div class="col-xl-4">
+            <div class="card border-0">
+                <div class="card-header bg-none py-3">
+                    <h6 class="mb-0">
+                        <i class="bi bi-journal-check me-2 text-info"></i> Bitácora de Auditoría Reciente
+                    </h6>
+                </div>
+                <div class="card-body p-0">
+                    <ul class="list-group list-group-flush bg-none small">
+                        {% for ev in bitacora %}
+                        <li class="list-group-item py-2">
+                            <div class="d-flex justify-content-between">
+                                <strong class="text-dark">{{ ev.accion }}</strong>
+                                <span class="text-secondary" style="font-size: 0.72rem;">{{ ev.fecha_evento.strftime('%Y-%m-%d %H:%M') }}</span>
+                            </div>
+                            <div class="text-secondary">{{ ev.detalle }}</div>
+                            <div class="mt-1" style="font-size: 0.72rem;">
+                                <span class="badge bg-light text-dark border">{{ ev.usuario_username }} ({{ ev.rol_usuario }})</span>
+                                <span class="text-secondary ms-1">Módulo: {{ ev.modulo }}</span>
+                            </div>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Alta de Usuario -->
+<div class="modal fade" id="modalNuevoUsuario" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="post" action="/admin/users/create" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Alta de Usuario Institucional</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label small fw-semibold">Nombre Completo y Cargo</label>
+                    <input type="text" name="nombre_completo" class="form-control" placeholder="Lic. María Hernández" required>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Username</label>
+                        <input type="text" name="username" class="form-control" placeholder="maria.hernandez" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Correo Institucional</label>
+                        <input type="email" name="email" class="form-control" placeholder="mhernandez@senasica.gob.mx" required>
+                    </div>
+                </div>
+                <div class="row g-2 mb-3">
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Rol RBAC</label>
+                        <select name="rol" class="form-select" required>
+                            <option value="AUDITOR_ESTATAL">AUDITOR_ESTATAL</option>
+                            <option value="DICTAMINADOR_CENTRAL">DICTAMINADOR_CENTRAL</option>
+                            <option value="ADMIN_SISTEMA">ADMIN_SISTEMA</option>
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label small fw-semibold">Estado / Jurisdicción</label>
+                        <input type="text" name="estado_asignado" class="form-control" value="Nacional" required>
+                    </div>
+                </div>
+                <div class="mb-2">
+                    <label class="form-label small fw-semibold">Contraseña Inicial (PBKDF2-HMAC-SHA256)</label>
+                    <input type="password" name="password" class="form-control" minlength="8" placeholder="Mínimo 8 caracteres" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-theme">Crear Usuario</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

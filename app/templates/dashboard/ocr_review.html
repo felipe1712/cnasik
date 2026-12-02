@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Bandeja de Validación Humana OCR | Pre-COSIA{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row align-items-center page-title">
+        <div class="col-12 col-md mb-2 mb-sm-0">
+            <h5 class="mb-0">Bandeja de Confirmación Humana: Notas Rurales & Viáticos (Surya OCR)</h5>
+            <p class="text-secondary mb-0">
+                Comprobantes no timbrados extraídos localmente con Surya OCR y estructurados vía Pasarela Aegis + Gemini 1.5 Flash
+            </p>
+        </div>
+    </div>
+    <div class="row">
+        <nav aria-label="breadcrumb" class="breadcrumb-theme">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/">Pre-COSIA 2026</a></li>
+                <li class="breadcrumb-item active" aria-current="page">Validación Humana OCR</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="container-fluid mt-3">
+    <div class="row g-3">
+        {% for rec in recibos_ocr %}
+        {% set raw = rec.datos_crudos_json or {} %}
+        <div class="col-lg-6">
+            <div class="card border-0 h-100">
+                <div class="card-header bg-none d-flex justify-content-between align-items-center py-3">
+                    <div>
+                        <span class="badge bg-warning text-dark me-2">RECIBO_OCR</span>
+                        <strong>{{ rec.comprobacion.proyecto.clave_proyecto if rec.comprobacion and rec.comprobacion.proyecto else 'Proyecto' }}</strong>
+                        <span class="text-secondary small">({{ rec.comprobacion.proyecto.estado if rec.comprobacion and rec.comprobacion.proyecto else '' }})</span>
+                    </div>
+                    {% if raw.get('confirmado_por_humano') %}
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="bi bi-check2-all me-1"></i> Validado por {{ raw.get('validado_por', 'Dictaminador') }}
+                    </span>
+                    {% else %}
+                    <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                        <i class="bi bi-person-exclamation me-1"></i> Requiere Confirmación Humana
+                    </span>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    <div class="row g-2 small mb-3">
+                        <div class="col-sm-6">
+                            <span class="text-secondary d-block">Beneficiario / Proveedor Rural:</span>
+                            <strong>{{ raw.get('beneficiario', 'PROVEEDOR RURAL') }}</strong>
+                        </div>
+                        <div class="col-sm-3">
+                            <span class="text-secondary d-block">Fecha Emisión:</span>
+                            <strong>{{ rec.fecha_emision.isoformat() }}</strong>
+                        </div>
+                        <div class="col-sm-3">
+                            <span class="text-secondary d-block">Monto Total:</span>
+                            <strong class="text-theme fs-6">${{ "{:,.2f}".format(rec.total) }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded bg-light border small mb-3">
+                        <div><strong>Concepto Extraído (Gemini 1.5 Flash):</strong> {{ raw.get('concepto', 'Sin concepto') }}</div>
+                        <div class="mt-1 text-secondary">
+                            <strong>Justificación Operativa en Comentarios:</strong>
+                            {{ raw.get('justificacion_viaticos') or 'Sin justificación registrada' }}
+                        </div>
+                        <div class="mt-1 text-secondary" style="font-size: 0.75rem;">
+                            <i class="bi bi-file-earmark-image me-1"></i> Ruta SharePoint: <code>{{ rec.pdf_asociado_path or 'N/A' }}</code>
+                        </div>
+                    </div>
+
+                    {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
+                    <form method="post" action="/ocr-review/{{ rec.id }}/dictaminar" class="row g-2 align-items-end">
+                        <div class="col-sm-4">
+                            <label class="form-label small fw-semibold mb-1">Confirmar Importe ($)</label>
+                            <input type="number" step="0.01" name="total_confirmado" class="form-control form-control-sm" value="{{ rec.total }}" required>
+                        </div>
+                        <div class="col-sm-5">
+                            <label class="form-label small fw-semibold mb-1">Justificación Normativa</label>
+                            <input type="text" name="justificacion_viaticos" class="form-control form-control-sm" value="{{ raw.get('justificacion_viaticos', '') }}" placeholder="Motivo de excepción rural...">
+                        </div>
+                        <div class="col-sm-3 d-grid">
+                            <button type="submit" name="accion" value="aprobar" class="btn btn-sm btn-theme">
+                                <i class="bi bi-check2-circle me-1"></i> Confirmar
+                            </button>
+                        </div>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="card border-0 p-4 text-center text-secondary">
+                No existen notas de remisión o recibos OCR registrados en este momento.
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

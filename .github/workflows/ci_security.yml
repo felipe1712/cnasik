@@ -1,0 +1,91 @@
+name: Pre-COSIA Institutional CI & Security Pipeline (SAST / DAST)
+
+on:
+  push:
+    branches: ["main", "develop"]
+  pull_request:
+    branches: ["main", "develop"]
+
+permissions:
+  contents: read
+  security-events: write
+
+jobs:
+  unit-and-integration-tests:
+    name: Pytest Unit & Integration Suite (Python 3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run Pytest with Coverage
+        run: |
+          pytest --cov=app --cov-report=term-missing -v
+
+  sast-bandit-and-semgrep:
+    name: SAST Security Scan (Bandit & Semgrep)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Bandit SAST Scan on app/
+        run: |
+          pip install bandit[toml]
+          bandit -r app/ -ll -ii
+
+      - name: Run Semgrep SAST Scan (OWASP Top 10 & Python Security)
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: >-
+            p/python
+            p/fastapi
+            p/owasp-top-ten
+
+  dast-owasp-zap-baseline:
+    name: DAST OWASP ZAP Baseline Scan
+    runs-on: ubuntu-latest
+    needs: [unit-and-integration-tests, sast-bandit-and-semgrep]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies and start FastAPI target server
+        run: |
+          pip install -r requirements.txt
+          nohup uvicorn app.main:app --host 0.0.0.0 --port 8000 &
+          for i in {1..20}; do
+            if curl -s http://localhost:8000/api/v1/health | grep -q "healthy"; then
+              echo "FastAPI server is up!"
+              break
+            fi
+            sleep 1
+          done
+
+      - name: Run OWASP ZAP Baseline Scan against FastAPI
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: "http://localhost:8000/api/v1/health"
+          cmd_options: "-a -j"
+          fail_action: true

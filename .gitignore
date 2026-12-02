@@ -1,0 +1,35 @@
+# Entornos y secretos (NUNCA subir a Git)
+.env
+.env.local
+.env.production
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+ENV/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Bases de datos locales y logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# Plantilla original descargada (los assets ya estan integrados en app/static/assets)
+template/
+
+# Documentos administrativos / propuestas locales
+*.docx
+*.pdf
+!app/static/**/*.pdf
+
+# Archivos temporales de Excel/SO
+~$*.xlsx
+.DS_Store
+Thumbs.db

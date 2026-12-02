@@ -1,0 +1,63 @@
+<tr id="comp-row-{{ comp.id }}">
+    <td>
+        <div class="fw-bold text-dark">{{ comp.proyecto.clave_proyecto if comp.proyecto else 'N/A' }}</div>
+        <div class="small text-muted text-truncate" style="max-width: 240px;">
+            {{ comp.proyecto.nombre if comp.proyecto else '' }}
+        </div>
+    </td>
+    <td>
+        <span class="fw-semibold">{{ comp.proyecto.estado if comp.proyecto else 'N/A' }}</span>
+        <div class="small text-muted">{{ comp.proyecto.instancia_ejecutora if comp.proyecto else '' }}</div>
+    </td>
+    <td class="text-center">
+        <span class="badge bg-light text-dark border">{{ "%02d"|format(comp.mes) }}/{{ comp.ejercicio }}</span>
+    </td>
+    <td class="text-end fw-semibold">${{ "{:,.2f}".format(comp.total_comprobado) }}</td>
+    <td class="text-end">${{ "{:,.2f}".format(comp.total_polizas) }}</td>
+    <td class="text-end">${{ "{:,.2f}".format(comp.total_banco) }}</td>
+    <td class="text-end {% if comp.diferencia_calculada > 0 %}text-danger fw-bold{% else %}text-success{% endif %}">
+        ${{ "{:,.2f}".format(comp.diferencia_calculada) }}
+    </td>
+    <td class="text-center">
+        <span class="badge rounded-pill badge-semaforo-{{ comp.estatus_pre_cosia.value }}">
+            <i class="bi bi-circle-fill me-1" style="font-size: 0.55rem;"></i>
+            {{ comp.estatus_pre_cosia.value }}
+        </span>
+    </td>
+    <td class="text-center">
+        {% set open_inc = comp.incidencias | selectattr("estatus.value", "equalto", "ABIERTA") | list %}
+        {% if open_inc | length > 0 %}
+            <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                {{ open_inc | length }} abiertas
+            </span>
+        {% else %}
+            <span class="badge bg-success-subtle text-success">0 obs.</span>
+        {% endif %}
+    </td>
+    <td class="text-end">
+        <div class="btn-group btn-group-sm">
+            {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
+            <button type="button"
+                    class="btn btn-outline-primary"
+                    hx-post="/htmx/comprobaciones/{{ comp.id }}/conciliar"
+                    hx-target="#comp-row-{{ comp.id }}"
+                    hx-swap="outerHTML"
+                    title="Ejecutar Conciliación Tripartita en Vivo">
+                <i class="bi bi-arrow-repeat"></i> Conciliar
+            </button>
+            {% endif %}
+            <a href="/api/v1/reportes/ficha-observaciones/{{ comp.id }}.pdf"
+               class="btn btn-outline-danger"
+               title="Descargar Ficha de Observaciones PDF">
+                <i class="bi bi-file-earmark-pdf"></i> PDF
+            </a>
+            {% if comp.proyecto %}
+            <a href="/api/v1/reportes/cedula-precosia/{{ comp.proyecto.estado }}/{{ comp.mes }}.xlsx"
+               class="btn btn-outline-success"
+               title="Descargar Cédula Estatal Pre-COSIA XLSX">
+                <i class="bi bi-file-earmark-excel"></i> XLSX
+            </a>
+            {% endif %}
+        </div>
+    </td>
+</tr>

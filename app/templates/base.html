@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="Asistente Automatizado de Conciliación de Gasto y Dictamen Pre-COSIA (POCAE 2026)">
+    <title>{% block title %}Pre-COSIA POCAE 2026 | Consola Institucional{% endblock %}</title>
+
+    <!-- Favicons WinDOORS -->
+    <link rel="apple-touch-icon" href="/static/assets/img/favicon180.png" sizes="180x180">
+    <link rel="icon" href="/static/assets/img/favicon32.png" sizes="32x32" type="image/png">
+    <link rel="icon" href="/static/assets/img/favicon16.png" sizes="16x16" type="image/png">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Chosen & Swiper CSS de la plantilla GetWinDOORS -->
+    <link rel="stylesheet" href="/static/assets/vendor/chosen_v1.8.7/chosen.min.css">
+    <link rel="stylesheet" href="/static/assets/vendor/daterangepicker/daterangepicker.css">
+    <link rel="stylesheet" href="/static/assets/vendor/swiper-7.3.1/swiper-bundle.min.css">
+
+    <!-- Hoja de estilos principal GetWinDOORS compilada -->
+    <link href="/static/assets/scss/style.css" rel="stylesheet" id="style">
+    <!-- Complementos de Semáforo Pre-COSIA -->
+    <link href="/static/assets/css/nowa-theme.css" rel="stylesheet">
+
+    <!-- HTMX para interactividad asíncrona -->
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+</head>
+
+<body class="d-flex flex-column h-100 sidebar-pushcontent" data-sidebarstyle="sidebar-pushcontent">
+
+    <!-- Page Loader original de GetWinDOORS -->
+    <div class="container-fluid h-100 position-fixed loader-wrap bg-blur">
+        <div class="row justify-content-center h-100">
+            <div class="col-auto align-self-center text-center">
+                <div class="doors animated mb-4">
+                    <div class="left-door"></div>
+                    <div class="right-door"></div>
+                </div>
+                <h5 class="mb-0">SENASICA · Pre-COSIA 2026</h5>
+                <p class="text-secondary small">Cargando motor determinista <span class="text-dark">POCAE</span></p>
+                <div class="spinner-border text-primary mt-3" role="status">
+                    <span class="visually-hidden">Cargando...</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Page Loader ends -->
+
+    <!-- Background de cristal esmerilado GetWinDOORS -->
+    <div class="coverimg h-100 w-100 top-0 start-0 main-bg">
+        <div class="bg-blur main-bg-overlay"></div>
+        <img src="/static/assets/img/bg-14.jpg" alt="" />
+    </div>
+    <!-- Background ends -->
+
+    <!-- Header Fijo GetWinDOORS -->
+    <header class="header">
+        <nav class="navbar fixed-top">
+            <div class="container-fluid">
+                <div class="sidebar-width">
+                    <button class="btn btn-link btn-square menu-btn" type="button" title="Mostrar/Ocultar Menú">
+                        <i class="bi bi-list fs-4"></i>
+                    </button>
+                    <a class="navbar-brand ms-2" href="/">
+                        <div class="row">
+                            <div class="col-auto">
+                                <img src="/static/assets/img/favicon48.png" class="mx-100" alt="SENASICA" />
+                            </div>
+                            <div class="col ps-0 align-self-center d-none d-sm-block">
+                                <h5 class="fw-normal text-dark mb-0">Pre-COSIA</h5>
+                                <p class="small text-secondary mb-0">POCAE 2026 · SENASICA</p>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Indicadores de Seguridad Institucional en Topbar -->
+                <div class="d-none d-lg-flex align-items-center gap-2 ms-3">
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-cloud-check-fill text-success me-1"></i>
+                        SharePoint: <code>/Comprobacion_2026</code>
+                    </span>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-shield-lock-fill text-primary me-1"></i>
+                        AES-256-GCM + Blind Index
+                    </span>
+                    <span class="badge bg-light text-dark border px-3 py-2">
+                        <i class="bi bi-cpu-fill text-info me-1"></i>
+                        Surya OCR + Aegis PII
+                    </span>
+                </div>
+
+                <!-- Menú Derecho de Usuario GetWinDOORS -->
+                <div class="ms-auto">
+                    <div class="row align-items-center">
+                        <div class="col-auto">
+                            <button type="button" class="btn btn-square btn-link text-center d-none d-lg-inline-block" id="gofullscreen" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Pantalla Completa">
+                                <i class="bi bi-fullscreen"></i>
+                            </button>
+                        </div>
+
+                        {% if current_user %}
+                        <div class="col-auto">
+                            <div class="dropdown">
+                                <a class="dd-arrow-none dropdown-toggle tempdata" id="userprofiledd" data-bs-toggle="dropdown" aria-expanded="false" role="button">
+                                    <div class="row">
+                                        <div class="col-auto align-self-center">
+                                            <figure class="avatar avatar-40 rounded-circle coverimg vm">
+                                                <img src="/static/assets/img/user-1.jpg" alt="Usuario" />
+                                            </figure>
+                                        </div>
+                                        <div class="col ps-0 align-self-center d-none d-lg-block">
+                                            <p class="mb-0">
+                                                <span class="text-dark username fw-medium">{{ current_user.username }}</span><br>
+                                                <small class="small text-secondary">{{ current_user.rol.value }}</small>
+                                            </p>
+                                        </div>
+                                        <div class="col ps-0 align-self-center d-none d-lg-block">
+                                            <i class="bi bi-chevron-down small vm"></i>
+                                        </div>
+                                    </div>
+                                </a>
+                                <div class="dropdown-menu dropdown-menu-end w-300" aria-labelledby="userprofiledd">
+                                    <div class="dropdown-info bg-theme text-white p-3 rounded-top">
+                                        <div class="row">
+                                            <div class="col-auto">
+                                                <figure class="avatar avatar-50 rounded-circle coverimg vm">
+                                                    <img src="/static/assets/img/user-1.jpg" alt="" />
+                                                </figure>
+                                            </div>
+                                            <div class="col align-self-center ps-0">
+                                                <h6 class="mb-0">{{ current_user.nombre_completo }}</h6>
+                                                <p class="text-white-50 small mb-0">Jurisdicción: {{ current_user.estado_asignado or 'Nacional' }}</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="p-2">
+                                        <a class="dropdown-item rounded" href="/">
+                                            <i class="bi bi-speedometer2 me-2"></i> Tablero Pre-COSIA
+                                        </a>
+                                        <a class="dropdown-item rounded" href="/ocr-review">
+                                            <i class="bi bi-file-earmark-medical me-2"></i> Bandeja Surya OCR
+                                        </a>
+                                        {% if current_user.rol.value == 'ADMIN_SISTEMA' %}
+                                        <a class="dropdown-item rounded" href="/admin/users">
+                                            <i class="bi bi-people me-2"></i> Usuarios y Roles (RBAC)
+                                        </a>
+                                        <a class="dropdown-item rounded" href="/admin/settings">
+                                            <i class="bi bi-key me-2"></i> Configuración API & Llaves
+                                        </a>
+                                        {% endif %}
+                                        <hr class="dropdown-divider">
+                                        <form method="post" action="/logout" class="m-0">
+                                            <button type="submit" class="dropdown-item text-danger rounded">
+                                                <i class="bi bi-box-arrow-right me-2"></i> Cerrar Sesión Institucional
+                                            </button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+    <!-- Header ends -->
+
+    <!-- Sidebar lateral nativa de GetWinDOORS -->
+    <div class="sidebar-wrap">
+        <div class="sidebar">
+            <div class="container">
+                <div class="row mb-3">
+                    <div class="col align-self-center">
+                        <h6 class="text-uppercase small text-secondary mb-0">Operación Pre-COSIA</h6>
+                    </div>
+                </div>
+
+                <!-- Navegación Principal con estructura .nav.nav-pills de GetWinDOORS -->
+                <div class="row mb-4">
+                    <div class="col-12 px-0">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item">
+                                <a class="nav-link {% if active_page == 'dashboard' %}active{% endif %}" href="/">
+                                    <div class="avatar avatar-40 icon"><i class="bi bi-speedometer2"></i></div>
+                                    <div class="col">Dictamen Pre-COSIA</div>
+                                    <div class="arrow"><i class="bi bi-chevron-right"></i></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if active_page == 'ocr_review' %}active{% endif %}" href="/ocr-review">
+                                    <div class="avatar avatar-40 icon"><i class="bi bi-file-earmark-medical"></i></div>
+                                    <div class="col">
+                                        Notas Rurales OCR
+                                        {% if pending_ocr_count and pending_ocr_count > 0 %}
+                                        <span class="badge bg-warning text-dark ms-1">{{ pending_ocr_count }}</span>
+                                        {% endif %}
+                                    </div>
+                                    <div class="arrow"><i class="bi bi-chevron-right"></i></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if active_page == 'sat_catalog' %}active{% endif %}" href="/sat-catalog">
+                                    <div class="avatar avatar-40 icon"><i class="bi bi-patch-check"></i></div>
+                                    <div class="col">Catálogo & Validador SAT</div>
+                                    <div class="arrow"><i class="bi bi-chevron-right"></i></div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                {% if current_user and current_user.rol.value == 'ADMIN_SISTEMA' %}
+                <h6>Gobernanza & Seguridad</h6>
+                <div class="row mb-4">
+                    <div class="col-12 px-0">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item">
+                                <a class="nav-link {% if active_page == 'users' %}active{% endif %}" href="/admin/users">
+                                    <div class="avatar avatar-40 icon"><i class="bi bi-people"></i></div>
+                                    <div class="col">Usuarios y Roles</div>
+                                    <div class="arrow"><i class="bi bi-chevron-right"></i></div>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link {% if active_page == 'settings' %}active{% endif %}" href="/admin/settings">
+                                    <div class="avatar avatar-40 icon"><i class="bi bi-key"></i></div>
+                                    <div class="col">Configuración APIs</div>
+                                    <div class="arrow"><i class="bi bi-chevron-right"></i></div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Accesos Rápidos GetWinDOORS -->
+                <div class="row mb-2">
+                    <div class="col align-self-center">
+                        <h6>Accesos Rápidos</h6>
+                    </div>
+                </div>
+                <div class="card border-0 mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12 d-flex justify-content-between">
+                                <a href="/" class="btn btn-square btn-outline-secondary border" title="Tablero Pre-COSIA">
+                                    <i class="bi bi-speedometer2"></i>
+                                </a>
+                                <a href="/ocr-review" class="btn btn-square btn-outline-secondary border" title="Validación OCR">
+                                    <i class="bi bi-file-earmark-medical"></i>
+                                </a>
+                                <a href="/docs" target="_blank" class="btn btn-square btn-outline-secondary border" title="Swagger OpenAPI">
+                                    <i class="bi bi-braces-asterisk"></i>
+                                </a>
+                                <a href="/api/v1/health" target="_blank" class="btn btn-square btn-outline-secondary border" title="Health Check">
+                                    <i class="bi bi-heart-pulse"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mb-4">
+                    <div class="col-12 px-0">
+                        <ul class="nav nav-pills">
+                            <li class="nav-item">
+                                <a class="nav-link" href="/docs" target="_blank">
+                                    <div class="avatar avatar-40 icon"><i class="bi bi-journal-code"></i></div>
+                                    <div class="col">Documentación API</div>
+                                    <div class="arrow"><i class="bi bi-chevron-right"></i></div>
+                                </a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <!-- Sidebar ends -->
+
+    <!-- Contenido Principal GetWinDOORS -->
+    <main class="main mainheight">
+        <div class="container-fluid mb-3">
+            {% if flash_message %}
+            <div class="alert alert-success alert-dismissible fade show shadow-sm mt-3" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> {{ flash_message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endif %}
+        </div>
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer Institucional -->
+    <footer class="footer mt-auto py-3">
+        <div class="container-fluid">
+            <div class="row">
+                <div class="col-12 col-md text-secondary small">
+                    <strong>SENASICA · POCAE 2026</strong> — Asistente Automatizado de Conciliación de Gasto y Dictamen Pre-COSIA (100% Desacoplado de SISIA)
+                </div>
+                <div class="col-12 col-md-auto text-secondary small">
+                    CFDI 4.0 Determinista (`defusedxml`) · Surya OCR · Pasarela Aegis · AES-256-GCM
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts oficiales de la plantilla GetWinDOORS -->
+    <script src="/static/assets/js/jquery-3.3.1.min.js"></script>
+    <script src="/static/assets/js/popper.min.js"></script>
+    <script src="/static/assets/vendor/bootstrap-5/dist/js/bootstrap.bundle.js"></script>
+    <script src="/static/assets/js/main.js"></script>
+    <script src="/static/assets/js/color-scheme.js"></script>
+    <script src="/static/assets/vendor/chosen_v1.8.7/chosen.jquery.min.js"></script>
+    <script src="/static/assets/vendor/swiper-7.3.1/swiper-bundle.min.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+
+</html>
