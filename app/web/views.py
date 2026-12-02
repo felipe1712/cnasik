@@ -279,7 +279,7 @@ def crear_proyecto_desde_ui(
         detalle=f"Proyecto {proy.clave_proyecto} ({proy.estado}) creado con cuenta bancaria cifrada AES-256-GCM.",
     )
     return RedirectResponse(
-        url="/?msg=Proyecto+y+expediente+mensual+registrados+con+cifrado+AES-256-GCM",
+        url="/?msg=Proyecto+y+expediente+mensual+registrados+correctamente",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 
@@ -574,7 +574,7 @@ def admin_update_setting(
         ),
     )
     return RedirectResponse(
-        url="/admin/settings?msg=Parametro+actualizado+y+cifrado+en+PostgreSQL",
+        url="/admin/settings?msg=Parametro+actualizado+correctamente",
         status_code=status.HTTP_303_SEE_OTHER,
     )
 
@@ -593,13 +593,13 @@ def htmx_test_connectors(
         current_user,
         accion="PRUEBA_CONECTIVIDAD_APIS",
         modulo="CONFIGURACION_API",
-        detalle="Verificación de estado de Microsoft Graph API, Pasarela Aegis y AES-256-GCM.",
+        detalle="Verificación de conectividad de integraciones externas.",
     )
     return HTMLResponse(
         content=(
             "<span class='badge bg-success py-2 px-3 shadow-sm'>"
             "<i class='bi bi-check-circle-fill me-1'></i> "
-            "SharePoint Graph API: OK | Pasarela Aegis PII: OK | Llaves AES-256-GCM: Verificadas"
+            "SharePoint: OK | Extracción Documental: OK"
             "</span>"
         )
     )

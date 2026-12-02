@@ -1,13 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Configuración de APIs y Llaves Criptográficas | Pre-COSIA{% endblock %}
+{% block title %}Configuración | Pre-COSIA{% endblock %}
 
 {% block content %}
 <div class="container-fluid">
     <div class="row align-items-center page-title">
         <div class="col-12 col-md mb-2 mb-sm-0">
-            <h5 class="mb-0">Configuración de Conectores, Pasarela Aegis y Llaves API</h5>
+            <h5 class="mb-0">Configuración de Integraciones</h5>
             <p class="text-secondary mb-0">
-                Los secretos de cliente y llaves de API se almacenan cifrados en reposo mediante <strong>AES-256-GCM</strong> en PostgreSQL
+                Parámetros de conexión de SharePoint y servicios de extracción documental
             </p>
         </div>
         <div class="col-auto" id="test-conn-result">
@@ -16,7 +16,7 @@
                     hx-post="/htmx/admin/settings/test-connection"
                     hx-target="#test-conn-result"
                     hx-swap="innerHTML">
-                <i class="bi bi-plug-fill me-1"></i> Probar Conectividad SharePoint & Aegis
+                <i class="bi bi-plug-fill me-1"></i> Probar Conectividad
             </button>
         </div>
     </div>
@@ -24,7 +24,7 @@
         <nav aria-label="breadcrumb" class="breadcrumb-theme">
             <ol class="breadcrumb">
                 <li class="breadcrumb-item"><a href="/">Pre-COSIA 2026</a></li>
-                <li class="breadcrumb-item active" aria-current="page">Configuración API & Llaves</li>
+                <li class="breadcrumb-item active" aria-current="page">Configuración</li>
             </ol>
         </nav>
     </div>
@@ -32,12 +32,11 @@
 
 <div class="container-fluid mt-3">
     <div class="row g-3">
-        <!-- Columna 1: Microsoft SharePoint / Graph API -->
+        <!-- Columna 1: Microsoft SharePoint -->
         <div class="col-lg-6">
             <div class="card border-0 h-100">
-                <div class="card-header bg-none d-flex justify-content-between align-items-center py-3">
-                    <h6 class="mb-0"><i class="bi bi-microsoft me-2 text-theme"></i> Conector Microsoft SharePoint (Graph API)</h6>
-                    <span class="badge bg-success-subtle text-success">Desacoplado de SISIA</span>
+                <div class="card-header bg-none py-3">
+                    <h6 class="mb-0"><i class="bi bi-microsoft me-2 text-theme"></i> Microsoft SharePoint</h6>
                 </div>
                 <div class="card-body">
                     {% for cfg in configs_sharepoint %}
@@ -47,11 +46,11 @@
                             <label class="form-label small fw-bold mb-0">
                                 <code>{{ cfg.clave }}</code>
                                 {% if cfg.es_secreto %}
-                                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">AES-256-GCM</span>
+                                <span class="badge bg-light text-secondary border ms-1">Cifrado</span>
                                 {% endif %}
                             </label>
                             <span class="text-secondary" style="font-size: 0.72rem;">
-                                Actualizado: {{ cfg.actualizado_en.strftime('%Y-%m-%d %H:%M') }}
+                                {{ cfg.actualizado_en.strftime('%Y-%m-%d %H:%M') }}
                             </span>
                         </div>
                         <div class="text-secondary small mb-2">{{ cfg.descripcion }}</div>
@@ -72,12 +71,11 @@
             </div>
         </div>
 
-        <!-- Columna 2: Pasarela Aegis & Google Gemini 1.5 Flash -->
+        <!-- Columna 2: Extracción Documental -->
         <div class="col-lg-6">
             <div class="card border-0 h-100">
-                <div class="card-header bg-none d-flex justify-content-between align-items-center py-3">
-                    <h6 class="mb-0"><i class="bi bi-cpu-fill me-2 text-info"></i> Pasarela Perimetral Aegis & Gemini 1.5 Flash</h6>
-                    <span class="badge bg-info-subtle text-info-emphasis">PII Masking Activo</span>
+                <div class="card-header bg-none py-3">
+                    <h6 class="mb-0"><i class="bi bi-cpu-fill me-2 text-info"></i> Extracción Documental</h6>
                 </div>
                 <div class="card-body">
                     {% for cfg in configs_aegis %}
@@ -87,11 +85,11 @@
                             <label class="form-label small fw-bold mb-0">
                                 <code>{{ cfg.clave }}</code>
                                 {% if cfg.es_secreto %}
-                                <span class="badge bg-warning-subtle text-warning-emphasis ms-1">AES-256-GCM</span>
+                                <span class="badge bg-light text-secondary border ms-1">Cifrado</span>
                                 {% endif %}
                             </label>
                             <span class="text-secondary" style="font-size: 0.72rem;">
-                                Actualizado: {{ cfg.actualizado_en.strftime('%Y-%m-%d %H:%M') }}
+                                {{ cfg.actualizado_en.strftime('%Y-%m-%d %H:%M') }}
                             </span>
                         </div>
                         <div class="text-secondary small mb-2">{{ cfg.descripcion }}</div>
@@ -108,17 +106,6 @@
                         </div>
                     </form>
                     {% endfor %}
-
-                    <div class="p-3 rounded bg-light border small mt-3">
-                        <div class="fw-bold text-dark mb-1">
-                            <i class="bi bi-shield-lock text-success me-1"></i> Estado del Motor Criptográfico Local
-                        </div>
-                        <div class="text-secondary">
-                            • Cifrado en reposo: <code>AES-256-GCM (NIST SP 800-38D, Nonce 96-bit)</code><br>
-                            • Blind Indexing: <code>HMAC-SHA256 (64 hex chars)</code><br>
-                            • Parser CFDI 4.0: <code>defusedxml (Bloqueo XXE Determinista)</code>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

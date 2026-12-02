@@ -2,19 +2,18 @@
 {% block title %}Tablero Pre-COSIA | POCAE 2026{% endblock %}
 
 {% block content %}
-<!-- Title Bar estilo GetWinDOORS -->
 <div class="container-fluid">
     <div class="row align-items-center page-title">
         <div class="col-12 col-md mb-2 mb-sm-0">
             <h5 class="mb-0">Monitor Nacional de Conciliación y Dictamen Pre-COSIA</h5>
             <p class="text-secondary mb-0">
-                Cuadratura Tripartita: Comprobantes (CFDI 4.0 + Recibos OCR) vs. Pólizas Contables vs. Estados de Cuenta Bancarios
+                Seguimiento de comprobantes, pólizas contables y estados de cuenta
             </p>
         </div>
         <div class="col-auto">
             {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
             <button class="btn btn-theme" data-bs-toggle="modal" data-bs-target="#modalNuevoProyecto">
-                <i class="bi bi-plus-circle me-1"></i> Nuevo Proyecto / Expediente
+                <i class="bi bi-plus-circle me-1"></i> Nuevo Proyecto
             </button>
             {% endif %}
         </div>
@@ -29,9 +28,8 @@
     </div>
 </div>
 
-<!-- Contenido Principal GetWinDOORS -->
 <div class="container-fluid mt-3">
-    <!-- Tarjetas KPI Superiores -->
+    <!-- Tarjetas KPI -->
     <div class="row">
         <div class="col-12 col-md-6 col-lg-3 mb-4">
             <div class="card border-0 bg-theme text-white h-100">
@@ -52,9 +50,9 @@
             <div class="card border-0 h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
-                        <p class="small text-secondary text-uppercase mb-1">Semáforo VERDE</p>
+                        <p class="small text-secondary text-uppercase mb-1">Semáforo Verde</p>
                         <h3 class="fw-bold text-success mb-1">{{ kpis.count_verde }}</h3>
-                        <span class="small text-secondary">Diferencia exacta $0.00</span>
+                        <span class="small text-secondary">Sin diferencias</span>
                     </div>
                     <div class="avatar avatar-50 rounded bg-light-green text-success">
                         <i class="bi bi-check2-circle fs-4"></i>
@@ -67,9 +65,9 @@
             <div class="card border-0 h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
-                        <p class="small text-secondary text-uppercase mb-1">Semáforo AMARILLO</p>
+                        <p class="small text-secondary text-uppercase mb-1">Semáforo Amarillo</p>
                         <h3 class="fw-bold text-warning mb-1">{{ kpis.count_amarillo }}</h3>
-                        <span class="small text-secondary">Con notas rurales OCR justificadas</span>
+                        <span class="small text-secondary">En revisión técnica</span>
                     </div>
                     <div class="avatar avatar-50 rounded bg-light-yellow text-warning">
                         <i class="bi bi-exclamation-circle fs-4"></i>
@@ -82,9 +80,9 @@
             <div class="card border-0 h-100">
                 <div class="card-body d-flex align-items-center justify-content-between">
                     <div>
-                        <p class="small text-secondary text-uppercase mb-1">Semáforo ROJO</p>
+                        <p class="small text-secondary text-uppercase mb-1">Semáforo Rojo</p>
                         <h3 class="fw-bold text-danger mb-1">{{ kpis.count_rojo }}</h3>
-                        <span class="small text-secondary">Con diferencias o falta de póliza</span>
+                        <span class="small text-secondary">Con incidencias</span>
                     </div>
                     <div class="avatar avatar-50 rounded bg-light-red text-danger">
                         <i class="bi bi-shield-exclamation fs-4"></i>
@@ -94,14 +92,14 @@
         </div>
     </div>
 
-    <!-- Tabla de Conciliación Tripartita -->
+    <!-- Tabla de Conciliación -->
     <div class="card border-0 mb-4">
         <div class="card-header bg-none py-3">
             <div class="row align-items-center">
                 <div class="col">
                     <h6 class="mb-0">
                         <i class="bi bi-table me-2 text-theme"></i>
-                        Cédulas Mensuales de Conciliación Pre-COSIA (Ejercicio 2026)
+                        Cédulas Mensuales de Conciliación (Ejercicio 2026)
                     </h6>
                 </div>
                 <div class="col-auto">
@@ -121,7 +119,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light small text-uppercase text-secondary">
                         <tr>
-                            <th>Proyecto POCAE</th>
+                            <th>Proyecto</th>
                             <th>Estado / OAS</th>
                             <th class="text-center">Periodo</th>
                             <th class="text-end">Comprobado</th>
@@ -130,7 +128,7 @@
                             <th class="text-end">Diferencia</th>
                             <th class="text-center">Semáforo</th>
                             <th class="text-center">Incidencias</th>
-                            <th class="text-end">Acciones / Reportes</th>
+                            <th class="text-end">Acciones</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -150,7 +148,7 @@
     </div>
 </div>
 
-<!-- Modal Alta de Proyecto y Expediente Mensual -->
+<!-- Modal Alta de Proyecto -->
 {% if current_user.rol.value in ['ADMIN_SISTEMA', 'DICTAMINADOR_CENTRAL'] %}
 <div class="modal fade" id="modalNuevoProyecto" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg">
@@ -182,7 +180,7 @@
                         <input type="text" name="instancia_ejecutora" class="form-control" placeholder="CESAVESON" required>
                     </div>
                     <div class="col-md-4">
-                        <label class="form-label small fw-semibold">Cuenta CLABE (Se cifra AES-256)</label>
+                        <label class="form-label small fw-semibold">Cuenta CLABE</label>
                         <input type="text" name="cuenta_bancaria" class="form-control" placeholder="012180001234567890" minlength="10" maxlength="25" required>
                     </div>
                     <div class="col-md-4">
@@ -193,7 +191,7 @@
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancelar</button>
-                <button type="submit" class="btn btn-theme">Guardar con Cifrado AES-256-GCM</button>
+                <button type="submit" class="btn btn-theme">Guardar Proyecto</button>
             </div>
         </form>
     </div>

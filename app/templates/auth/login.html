@@ -4,24 +4,22 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-    <title>Acceso Institucional | Pre-COSIA (POCAE 2026)</title>
+    <title>Iniciar Sesión | Pre-COSIA (POCAE 2026)</title>
 
-    <!-- Favicons GetWinDOORS -->
+    <!-- Favicons -->
     <link rel="apple-touch-icon" href="/static/assets/img/favicon180.png" sizes="180x180">
     <link rel="icon" href="/static/assets/img/favicon32.png" sizes="32x32" type="image/png">
     <link rel="icon" href="/static/assets/img/favicon16.png" sizes="16x16" type="image/png">
 
     <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <!-- Swiper CSS -->
-    <link rel="stylesheet" href="/static/assets/vendor/swiper-7.3.1/swiper-bundle.min.css">
-    <!-- Hoja de estilos principal GetWinDOORS -->
+    <!-- Estilos principales -->
     <link href="/static/assets/scss/style.css" rel="stylesheet" id="style">
 </head>
 
 <body class="d-flex flex-column h-100 sidebar-pushcontent" data-sidebarstyle="sidebar-pushcontent">
 
-    <!-- Page Loader original GetWinDOORS -->
+    <!-- Page Loader -->
     <div class="container-fluid h-100 position-fixed loader-wrap bg-blur">
         <div class="row justify-content-center h-100">
             <div class="col-auto align-self-center text-center">
@@ -30,7 +28,7 @@
                     <div class="right-door"></div>
                 </div>
                 <h5 class="mb-0">SENASICA · Pre-COSIA 2026</h5>
-                <p class="text-secondary small">Iniciando entorno seguro <span class="text-dark">POCAE</span></p>
+                <p class="text-secondary small">Cargando...</p>
                 <div class="spinner-border text-primary mt-3" role="status">
                     <span class="visually-hidden">Cargando...</span>
                 </div>
@@ -38,15 +36,15 @@
         </div>
     </div>
 
-    <!-- Background GetWinDOORS -->
+    <!-- Fondo -->
     <div class="coverimg h-100 w-100 top-0 start-0 position-absolute">
         <img src="/static/assets/img/bg-1.jpg" alt="" class="w-100" />
     </div>
 
-    <!-- Begin page content -->
+    <!-- Contenido principal -->
     <main class="main h-100 container-fluid bg-blur rounded-0">
         <div class="row h-100">
-            <!-- Bloque Izquierdo: Formulario de Autenticación Institucional -->
+            <!-- Bloque Izquierdo: Formulario de Acceso -->
             <div class="col-12 col-md-6 h-100 overflow-y-auto">
                 <div class="row h-100">
                     <div class="col-12 mb-auto">
@@ -64,11 +62,6 @@
                                             </div>
                                         </div>
                                     </a>
-                                    <div>
-                                        <span class="badge bg-theme text-white px-3 py-2">
-                                            <i class="bi bi-shield-lock me-1"></i> AES-256-GCM
-                                        </span>
-                                    </div>
                                 </div>
                             </nav>
                         </header>
@@ -77,30 +70,27 @@
                     <div class="col-12 align-self-center py-4">
                         <div class="row justify-content-center">
                             <div class="col-12 col-md-11 col-lg-10 col-xl-8 col-xxl-7">
-                                <h1 class="display-5 fw-normal">Bienvenido,</h1>
-                                <p class="h5 fw-light mb-3">
-                                    Asistente Automatizado de Conciliación de Gasto y Dictamen Pre-COSIA (POCAE 2026)
-                                </p>
-                                <p class="text-secondary small mb-4">
-                                    Motor auxiliar 100% desacoplado de SISIA para validación determinista de CFDI 4.0 XML, Surya OCR + Aegis y cuadratura tripartita contra SharePoint.
+                                <h1 class="display-5 fw-normal">Bienvenido</h1>
+                                <p class="h5 fw-light text-secondary mb-4">
+                                    Conciliación de Gasto y Dictamen Pre-COSIA (POCAE 2026)
                                 </p>
 
                                 {% if error %}
                                 <div class="alert alert-danger fade show mb-3" role="alert">
                                     <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                                    <strong>Acceso denegado:</strong> {{ error }}
+                                    {{ error }}
                                 </div>
                                 {% endif %}
 
-                                <form method="post" action="/login" class="mb-4">
+                                <form method="post" action="/login" autocomplete="off" class="mb-4">
                                     <div class="form-group mb-3 position-relative">
                                         <div class="input-group input-group-lg">
                                             <span class="input-group-text text-theme bg-white border-end-0">
-                                                <i class="bi bi-person-badge"></i>
+                                                <i class="bi bi-person"></i>
                                             </span>
                                             <div class="form-floating">
-                                                <input type="text" name="username" placeholder="Usuario Institucional" value="admin" required class="form-control border-start-0" autofocus id="username">
-                                                <label for="username">Usuario o Correo Institucional</label>
+                                                <input type="text" name="username" placeholder="Usuario o correo institucional" required class="form-control border-start-0" autofocus id="username">
+                                                <label for="username">Usuario o correo institucional</label>
                                             </div>
                                         </div>
                                     </div>
@@ -111,7 +101,7 @@
                                                 <i class="bi bi-key"></i>
                                             </span>
                                             <div class="form-floating">
-                                                <input type="password" name="password" placeholder="Contraseña" value="AdminPreCosia2026!" required class="form-control border-start-0" id="password">
+                                                <input type="password" name="password" placeholder="Contraseña" required class="form-control border-start-0" id="password">
                                                 <label for="password">Contraseña</label>
                                             </div>
                                             <button class="btn btn-lg btn-theme z-index-5 btn-square-lg" type="submit" title="Iniciar Sesión">
@@ -120,18 +110,6 @@
                                         </div>
                                     </div>
                                 </form>
-
-                                <!-- Tarjeta de Credenciales Demo RBAC -->
-                                <div class="card border-0 shadow-sm bg-white bg-opacity-75">
-                                    <div class="card-body py-2 px-3 small">
-                                        <div class="fw-bold text-dark mb-1">
-                                            <i class="bi bi-person-check-fill text-primary me-1"></i> Perfiles RBAC Preconfigurados:
-                                        </div>
-                                        <div class="mb-1">• <code>admin</code> / <code>AdminPreCosia2026!</code> <span class="text-secondary">(Administrador TI & APIs)</span></div>
-                                        <div class="mb-1">• <code>dictaminador</code> / <code>Dictamen2026!</code> <span class="text-secondary">(Dictaminador Central)</span></div>
-                                        <div>• <code>auditor.jalisco</code> / <code>Auditor2026!</code> <span class="text-secondary">(Auditor Estatal Jalisco)</span></div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
@@ -139,51 +117,29 @@
                     <div class="col-12 mt-auto">
                         <footer class="footer row">
                             <div class="col-12 col-lg py-2">
-                                <span class="text-secondary small">SENASICA · POCAE 2026 | Seguridad Institucional PBKDF2-HMAC-SHA256 + Cookie HttpOnly</span>
+                                <span class="text-secondary small">SENASICA · POCAE 2026</span>
                             </div>
                         </footer>
                     </div>
                 </div>
             </div>
 
-            <!-- Bloque Derecho: Panel Visual GetWinDOORS -->
-            <div class="col-12 col-md-6 vh-100 d-none d-md-block">
-                <div class="row h-100">
-                    <div class="col-12 h-50 position-relative">
-                        <div class="coverimg h-100 w-100 top-0 start-0 position-absolute">
-                            <img src="/static/assets/img/bg-3.jpg" alt="" class="w-100" />
-                        </div>
-                        <div class="row text-white mt-4 px-4 position-relative z-index-1">
-                            <div class="col">
-                                <p class="display-5 mb-0 fw-normal">Dictamen Pre-COSIA</p>
-                                <p class="lead fw-light">Cuadratura Tripartita Automatizada (Ejercicio 2026)</p>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="col-12 h-50 position-relative px-0">
-                        <div class="swiper news-swiper h-100 w-100 text-white">
-                            <div class="swiper-wrapper">
-                                <div class="swiper-slide">
-                                    <div class="overlay"></div>
-                                    <div class="row h-100 position-relative mx-0 pb-5 px-4">
-                                        <div class="coverimg h-100 w-100 top-0 start-0 position-absolute">
-                                            <img src="/static/assets/img/bg-2.jpg" alt="" class="w-100" />
-                                        </div>
-                                        <div class="col-12 mt-auto position-relative z-index-1">
-                                            <h3 class="fw-normal mb-2">Enfoque 100% Determinista en CFDI 4.0 XML</h3>
-                                            <p class="mb-0">Validación aritmética y clasificación en rubros POCAE (Personal, Materiales, Servicios) sin consumo de LLM y blindado contra ataques XXE.</p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+            <!-- Bloque Derecho: Panel Visual -->
+            <div class="col-12 col-md-6 vh-100 d-none d-md-block p-0 position-relative">
+                <div class="coverimg h-100 w-100 top-0 start-0 position-absolute">
+                    <img src="/static/assets/img/bg-3.jpg" alt="" class="w-100" />
+                </div>
+                <div class="row text-white pt-5 px-5 position-relative z-index-1">
+                    <div class="col">
+                        <p class="display-5 mb-1 fw-normal">Dictamen Pre-COSIA</p>
+                        <p class="lead fw-light">Seguimiento Presupuestal · Ejercicio 2026</p>
                     </div>
                 </div>
             </div>
         </div>
     </main>
 
-    <!-- Scripts GetWinDOORS -->
+    <!-- Scripts -->
     <script src="/static/assets/js/jquery-3.3.1.min.js"></script>
     <script src="/static/assets/js/popper.min.js"></script>
     <script src="/static/assets/vendor/bootstrap-5/dist/js/bootstrap.bundle.js"></script>
